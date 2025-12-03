@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>신나는 구구단 탐험</title>
+    <style>
+        /* 구글 폰트 Jua (쿠키런체와 유사한 동글동글한 폰트) 불러오기 */
+        @import url('https://fonts.googleapis.com/css2?family=Jua&display=swap');
+
+        :root {
+            --primary-color: #FF6B6B;
+            --secondary-color: #4ECDC4;
+            --accent-color: #FFE66D;
+            --text-color: #2C3E50;
+            --bg-color: #F7F9FC;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Jua', sans-serif; /* 폰트 적용 */
+            user-select: none; /* 드래그 방지 */
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#e0e0e0 1px, transparent 1px);
+            background-size: 20px 20px;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* 메인 컨테이너 - 화면을 크게 쓰도록 사이즈 조절 */
+        .container {
+            background: white;
+            width: 95%;
+            max-width: 900px; /* 더 넓게 */
+            height: 90vh;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            border: 8px solid var(--secondary-color);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        /* 상단 헤더 영역 */
+        header {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            margin-bottom: 20px;
+            padding-top: 10px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 3.5rem; /* 제목 더 크게 */
+            text-shadow: 3px 3px 0px var(--accent-color);
+            animation: bounce 2s infinite;
+            text-align: center;
+        }
+
+        /* 홈 버튼 - 큼지막하게 오른쪽 상단 배치 */
+        .home-btn {
+            position: absolute;
+            right: 10px;
+            top: 0;
+            background-color: var(--accent-color);
+            border: none;
+            border-radius: 20px;
+            padding: 10px 20px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #E6C200;
+            transition: all 0.1s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .home-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 0 0 #E6C200;
+        }
+
+        .home-btn svg {
+            width: 40px;
+            height: 40px;
+            fill: #555;
+        }
+
+        .home-btn span {
+            font-size: 1.2rem;
+            color: #555;
+            font-weight: bold;
+        }
+
+        /* 화면 전환을 위한 섹션들 */
+        .screen {
+            display: none; /* 기본 숨김 */
+            width: 100%;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            animation: fadeIn 0.5s;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* 버튼 스타일 공통 */
+        .big-btn {
+            font-size: 2rem;
+            padding: 20px 40px;
+            margin: 15px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: transform 0.1s;
+            color: white;
+            box-shadow: 0 8px 0 rgba(0,0,0,0.2);
+            width: 80%;
+            max-width: 400px;
+        }
+
+        .big-btn:active {
+            transform: translateY(8px);
+            box-shadow: none;
+        }
+
+        .btn-green { background-color: #2ECC71; }
+        .btn-blue { background-color: #3498DB; }
+        .btn-orange { background-color: #E67E22; }
+
+        /* 구구단 선택 그리드 */
+        .table-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .table-item {
+            font-size: 2.5rem;
+            padding: 30px;
+            background-color: white;
+            border: 4px solid var(--secondary-color);
+            border-radius: 20px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            color: var(--text-color);
+        }
+
+        .table-item:hover {
+            background-color: var(--accent-color);
+            transform: scale(1.05);
+        }
+
+        /* 게임 화면 요소 */
+        .score-board {
+            font-size: 2rem;
+            color: #555;
+            margin-bottom: 20px;
+            background: #eee;
+            padding: 10px 30px;
+            border-radius: 50px;
+        }
+
+        .question-box {
+            font-size: 7rem; /* 문제 텍스트 아주 크게 */
+            color: var(--text-color);
+            margin: 20px 0;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .input-answer {
+            width: 200px;
+            height: 100px;
+            font-size: 4rem;
+            text-align: center;
+            border: 5px dashed var(--primary-color);
+            border-radius: 20px;
+            background: #FFF9C4;
+            color: #333;
+            outline: none;
+        }
+
+        .input-answer:focus {
+            border-style: solid;
+            background: #fff;
+        }
+
+        /* O, X 피드백 오버레이 */
+        .feedback-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 500;
+            background-color: rgba(255,255,255,0.8);
+            pointer-events: none; /* 클릭 통과 */
+        }
+
+        .feedback-icon {
+            font-size: 15rem;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* 결과 화면 */
+        .result-emoji {
+            font-size: 8rem;
+            margin-bottom: 20px;
+        }
+
+        .final-score {
+            font-size: 4rem;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+        }
+
+        /* 애니메이션 */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 모바일 대응 */
+        @media (max-width: 600px) {
+            h1 { font-size: 2.5rem; }
+            .question-box { font-size: 4rem; }
+            .input-answer { width: 140px; height: 80px; font-size: 3rem; }
+            .big-btn { font-size: 1.5rem; padding: 15px 30px; }
+            .home-btn { padding: 5px 10px; }
+            .home-btn svg { width: 30px; height: 30px; }
+            .home-btn span { display: none; } /* 모바일에서는 텍스트 숨김 */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>🎈 구구단 놀이터</h1>
+            <button class="home-btn" onclick="goHome()">
+                <!-- 집 아이콘 SVG -->
+                <svg viewBox="0 0 24 24">
+                    <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                </svg>
+                <span>처음으로</span>
+            </button>
+        </header>
+
+        <!-- 1. 메인 메뉴 화면 -->
+        <div id="screen-menu" class="screen active">
+            <button class="big-btn btn-green" onclick="showTableSelect('practice')">연습 모드 (순서대로)</button>
+            <button class="big-btn btn-blue" onclick="showTableSelect('random')">도전 모드 (랜덤으로)</button>
+        </div>
+
+        <!-- 2. 구구단 선택 화면 -->
+        <div id="screen-select" class="screen">
+            <h2 style="font-size: 2rem; margin-bottom: 20px; color: #555;">몇 단을 공부할까요?</h2>
+            <div class="table-grid">
+                <div class="table-item" onclick="startGame(2)">2단</div>
+                <div class="table-item" onclick="startGame(3)">3단</div>
+                <div class="table-item" onclick="startGame(4)">4단</div>
+                <div class="table-item" onclick="startGame(5)">5단</div>
+                <div class="table-item" onclick="startGame(6)">6단</div>
+                <div class="table-item" onclick="startGame(7)">7단</div>
+                <div class="table-item" onclick="startGame(8)">8단</div>
+                <div class="table-item" onclick="startGame(9)">9단</div>
+                <div class="table-item" style="background-color: #FFEB3B;" onclick="startGame(0)">전체</div>
+            </div>
+        </div>
+
+        <!-- 3. 게임 플레이 화면 -->
+        <div id="screen-game" class="screen">
+            <div class="score-board">
+                맞은 개수: <span id="score-val" style="color: var(--primary-color); font-weight: bold;">0</span>
+            </div>
+            
+            <div class="question-box">
+                <span id="q-num1">2</span>
+                <span style="color: #aaa;">x</span>
+                <span id="q-num2">3</span>
+                <span>=</span>
+                <input type="number" id="answer-input" class="input-answer" placeholder="?" inputmode="numeric">
+            </div>
+
+            <button class="big-btn btn-orange" onclick="checkAnswer()">정답 확인!</button>
+            <p style="color: #888; margin-top: 10px; font-size: 1.2rem;">엔터키를 눌러도 돼요!</p>
+        </div>
+
+        <!-- 4. 결과 화면 -->
+        <div id="screen-result" class="screen">
+            <div class="result-emoji">🎉</div>
+            <h2 style="font-size: 3rem; margin-bottom: 10px;">참 잘했어요!</h2>
+            <div class="final-score" id="final-msg">10문제 중 10점!</div>
+            <button class="big-btn btn-green" onclick="goHome()">다시 하기</button>
+        </div>
+    </div>
+
+    <!-- 정답/오답 피드백 오버레이 -->
+    <div id="feedback" class="feedback-overlay">
+        <div id="feedback-icon" class="feedback-icon">⭕</div>
+    </div>
+
+    <!-- 폭죽 효과용 캔버스 (배경) -->
+    <canvas id="confetti" style="position: absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index: 999; display:none;"></canvas>
+
+    <script>
+        // 상태 변수
+        let currentMode = 'practice'; // 'practice' or 'random'
+        let currentTable = 2;
+        let score = 0;
+        let questionCount = 0;
+        const totalQuestions = 10; // 도전 모드일 때 문제 수
+        let num1, num2;
+
+        // DOM 요소
+        const screens = {
+            menu: document.getElementById('screen-menu'),
+            select: document.getElementById('screen-select'),
+            game: document.getElementById('screen-game'),
+            result: document.getElementById('screen-result')
+        };
+        const inputAnswer = document.getElementById('answer-input');
+        const feedbackEl = document.getElementById('feedback');
+        const feedbackIcon = document.getElementById('feedback-icon');
+
+        // 초기화
+        function goHome() {
+            switchScreen('menu');
+            document.getElementById('confetti').style.display = 'none';
+        }
+
+        function switchScreen(screenName) {
+            Object.values(screens).forEach(el => el.classList.remove('active'));
+            screens[screenName].classList.add('active');
+        }
+
+        function showTableSelect(mode) {
+            currentMode = mode;
+            switchScreen('select');
+        }
+
+        function startGame(table) {
+            currentTable = table;
+            score = 0;
+            questionCount = 0;
+            document.getElementById('score-val').innerText = 0;
+            
+            switchScreen('game');
+            nextQuestion();
+        }
+
+        function nextQuestion() {
+            inputAnswer.value = '';
+            inputAnswer.focus();
+
+            // 도전 모드이고 10문제를 다 풀었으면 종료
+            if (currentMode === 'random' && questionCount >= totalQuestions) {
+                endGame();
+                return;
+            }
+
+            if (currentTable === 0) {
+                // 전체 단 (2~9단 랜덤)
+                num1 = Math.floor(Math.random() * 8) + 2;
+            } else {
+                num1 = currentTable;
+            }
+
+            if (currentMode === 'practice') {
+                // 연습 모드: 순차적 (1~9) - 계속 반복
+                num2 = (questionCount % 9) + 1;
+            } else {
+                // 도전 모드: 곱해지는 수도 랜덤
+                num2 = Math.floor(Math.random() * 9) + 1;
+            }
+
+            // 화면 표시
+            document.getElementById('q-num1').innerText = num1;
+            document.getElementById('q-num2').innerText = num2;
+            
+            questionCount++;
+        }
+
+        function checkAnswer() {
+            const userAnswer = parseInt(inputAnswer.value);
+            const correctAnswer = num1 * num2;
+
+            if (isNaN(userAnswer)) return; // 빈 값 방지
+
+            if (userAnswer === correctAnswer) {
+                showFeedback(true);
+                score++;
+                document.getElementById('score-val').innerText = score;
+                setTimeout(nextQuestion, 1000); // 1초 뒤 다음 문제
+            } else {
+                showFeedback(false);
+                inputAnswer.value = ''; // 틀리면 값만 지우고 다시 기회
+                inputAnswer.focus();
+                // 도전 모드에서는 틀려도 다음으로 넘어가게 하려면 아래 주석 해제
+                // setTimeout(nextQuestion, 1500); 
+            }
+        }
+
+        function showFeedback(isCorrect) {
+            feedbackEl.style.display = 'flex';
+            if (isCorrect) {
+                feedbackIcon.innerText = '⭕';
+                feedbackIcon.style.color = '#2ECC71';
+            } else {
+                feedbackIcon.innerText = '❌';
+                feedbackIcon.style.color = '#E74C3C';
+            }
+            
+            setTimeout(() => {
+                feedbackEl.style.display = 'none';
+            }, 800);
+        }
+
+        function endGame() {
+            switchScreen('result');
+            const msg = document.getElementById('final-msg');
+            msg.innerText = `${totalQuestions}문제 중 ${score}점!`;
+            
+            if (score === totalQuestions) {
+                document.querySelector('.result-emoji').innerText = '🏆';
+                msg.innerHTML += '<br><span style="font-size:2rem; color:#f39c12">완벽해요!</span>';
+                fireConfetti();
+            } else if (score >= 7) {
+                document.querySelector('.result-emoji').innerText = '🎉';
+                msg.innerHTML += '<br><span style="font-size:2rem; color:#2980b9">참 잘했어요!</span>';
+            } else {
+                document.querySelector('.result-emoji').innerText = '💪';
+                msg.innerHTML += '<br><span style="font-size:2rem; color:#27ae60">조금만 더 힘내요!</span>';
+            }
+        }
+
+        // 엔터키 입력 처리
+        inputAnswer.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        // --- 폭죽 효과 (간단 구현) ---
+        function fireConfetti() {
+            const canvas = document.getElementById('confetti');
+            canvas.style.display = 'block';
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const particles = [];
+            for(let i=0; i<100; i++) {
+                particles.push({
+                    x: canvas.width/2,
+                    y: canvas.height/2,
+                    vx: (Math.random() - 0.5) * 20,
+                    vy: (Math.random() - 0.5) * 20,
+                    color: `hsl(${Math.random()*360}, 100%, 50%)`
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach((p, index) => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.5; // gravity
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(p.x, p.y, 10, 10);
+                    if(p.y > canvas.height) particles.splice(index, 1);
+                });
+                if(particles.length > 0) requestAnimationFrame(animate);
+                else canvas.style.display = 'none';
+            }
+            animate();
+        }
+    </script>
+</body>
+</html>
